@@ -1,0 +1,36 @@
+{
+  "name": "mytravel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "山海足迹 · 私密自托管旅行记忆系统（V1.0 Web）",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @mytravel/shared",
+    "dev": "npm run build:shared && concurrently -k -n api,web -c blue,magenta \"npm run dev -w @mytravel/api\" \"npm run dev -w @mytravel/web\"",
+    "build": "npm run build:shared && npm run build -w @mytravel/api && npm run build -w @mytravel/web",
+    "typecheck": "npm run build:shared && npm run typecheck -w @mytravel/api && npm run typecheck:test -w @mytravel/api && npm run typecheck -w @mytravel/web && npm run typecheck:test -w @mytravel/web",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "npm run start -w @mytravel/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.5",
+    "concurrently": "10.0.6",
+    "eslint": "10.12.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.7",
+    "globals": "17.13.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.1",
+    "vitest": "5.0.3"
+  }
+}

@@ -1,0 +1,68 @@
+# 山海足迹 · 正式自托管（HTTPS 默认）
+#
+# - API 只在内部网络监听，不发布端口；仅 Caddy 反代并对外提供 80/443。
+# - Caddy 自动申请/续期 TLS 证书，证书数据持久化在 volume。
+# - 生产默认 SESSION_COOKIE_SECURE=true，PUBLIC_ORIGIN 必须为 https。
+# - 地图同源固定路径 /_AMapService 由 API 内部代理，Caddy 只做同源反代，保持固定前缀。
+# - 不内置任何 Key / 密码 / 管理员示例种子；启动后按 README 初始化管理员。
+#
+# 用法：
+#   DOMAIN=travel.example.com PUBLIC_ORIGIN=https://travel.example.com \
+#     docker compose -f infra/compose.yaml up -d --build
+
+name: mytravel
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: mytravel-api:1.0.0
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      # 容器内网监听，由 Caddy 反代；不向宿主直接暴露端口。
+      API_HOST: 0.0.0.0
+      API_PORT: "3000"
+      CONTAINER_MODE: "true"
+      # 正式 HTTPS：origin 必须 https，且 Cookie 必须 Secure。
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?请设置 PUBLIC_ORIGIN，例如 https://travel.example.com}
+      SESSION_COOKIE_SECURE: "true"
+      DATA_DIR: /data
+      MEDIA_DIR: /data/media
+      BACKUP_DIR: /data/backups
+      # 可选地图配置；留空则地图代理不可用，健康与内容外壳仍可用。
+      AMAP_WEB_JS_KEY: ${AMAP_WEB_JS_KEY:-}
+      AMAP_SECURITY_JSCODE: ${AMAP_SECURITY_JSCODE:-}
+    volumes:
+      - mytravel-data:/data
+    expose:
+      - "3000"
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      DOMAIN: ${DOMAIN:?请设置 DOMAIN，例如 travel.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - mytravel-caddy-data:/data
+      - mytravel-caddy-config:/config
+    networks:
+      - internal
+
+volumes:
+  mytravel-data:
+  mytravel-caddy-data:
+  mytravel-caddy-config:
+
+networks:
+  internal:
+    driver: bridge

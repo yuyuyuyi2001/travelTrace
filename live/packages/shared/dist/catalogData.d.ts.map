@@ -1,0 +1,1 @@
+{"version":3,"file":"catalogData.d.ts","sourceRoot":"","sources":["../src/catalogData.ts"],"names":[],"mappings":"AAAA;;;;;;;;GAQG;AACH,OAAO,KAAK,EAAE,WAAW,EAAE,eAAe,EAAE,MAAM,cAAc,CAAC;AAEjE,eAAO,MAAM,YAAY,EAAE,SAAS,WAAW,EAqX9C,CAAC;AAEF,eAAO,MAAM,iBAAiB,EAAE,SAAS,eAAe,EAgCvD,CAAC;AAEF,eAAO,MAAM,uBAAuB,EAAE,QAAQ,CAAC,MAAM,CAAC,MAAM,EAAE,MAAM,CAAC,CAgCpE,CAAC"}

@@ -1,0 +1,29 @@
+# 环境配置与私密数据
+.env
+.env.*
+!.env.example
+!**/.env.example
+secrets/
+*.pem
+*.key
+data/
+storage/
+uploads/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+# WorkBuddy 的原始工具日志只留本地
+.workbuddy/
+.codebuddy/
+# 依赖、构建和测试产物
+node_modules/
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db

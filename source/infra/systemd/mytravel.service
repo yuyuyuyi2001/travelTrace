@@ -1,0 +1,23 @@
+# 山海足迹 API systemd 单元（本次专属服务）。
+# 部署路径 /opt/mytravel/current，环境变量来自 /etc/mytravel/env（不在此文件写任何密钥）。
+[Unit]
+Description=mytravel API (山海足迹)
+After=network.target
+
+[Service]
+Type=simple
+User=mytravel
+Group=mytravel
+WorkingDirectory=/opt/mytravel/current
+ExecStart=/usr/bin/node /opt/mytravel/current/apps/api/dist/index.js
+EnvironmentFile=/etc/mytravel/env
+Restart=on-failure
+KillSignal=SIGTERM
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mytravel
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

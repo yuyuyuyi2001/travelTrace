@@ -1,0 +1,15 @@
+# 山海足迹 Caddy 反代（正式 HTTPS）
+#
+# - 使用环境变量 {$DOMAIN} 自动申请并续期证书（ACME），无需手写证书路径。
+# - 只反代到内部网络中的 api:3000；API 自身不对外暴露端口。
+# - 地图安全代理使用同源固定路径 /_AMapService，由 API 处理；此处不重写该前缀。
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# 同源反代：Cookie 会话、内容 API 与地图代理都走同一 origin。
+	reverse_proxy api:3000 {
+		# 保留真实协议，便于 API 判断 HTTPS（正式环境 Cookie 为 Secure）。
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

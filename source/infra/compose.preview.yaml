@@ -1,0 +1,40 @@
+# 山海足迹 · 无域名 HTTP 预览（仅本机验证专用）
+#
+# - 显式 HTTP：必须同时满足 HTTP_PREVIEW_ALLOW=true、PUBLIC_ORIGIN=http://...、
+#   SESSION_COOKIE_SECURE=false，四项配合；缺一配置校验即拒绝，不会静默降级。
+# - 只绑定宿主 127.0.0.1:33100，不占用 80/443/8080，不与正式服务或旧站点冲突。
+# - 不启用 Caddy；直接暴露 API，仅用于本机功能验证。
+#
+# 用法：
+#   docker compose -f infra/compose.preview.yaml up -d --build
+
+name: mytravel-preview
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: mytravel-api:preview
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: "3000"
+      CONTAINER_MODE: "true"
+      PUBLIC_ORIGIN: http://127.0.0.1:33100
+      SESSION_COOKIE_SECURE: "false"
+      HTTP_PREVIEW_ALLOW: "true"
+      DATA_DIR: /data
+      MEDIA_DIR: /data/media
+      BACKUP_DIR: /data/backups
+      AMAP_WEB_JS_KEY: ${AMAP_WEB_JS_KEY:-}
+      AMAP_SECURITY_JSCODE: ${AMAP_SECURITY_JSCODE:-}
+    ports:
+      # 仅本机回环，验证专用；不抢 80/443/8080。
+      - "127.0.0.1:33100:3000"
+    volumes:
+      - mytravel-preview-data:/data
+
+volumes:
+  mytravel-preview-data:

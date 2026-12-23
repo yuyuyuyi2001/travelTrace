@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f5ef;
+  --color-surface: #fffefa;
+  --color-surface-muted: #efeee7;
+  --color-ink: #26322c;
+  --color-ink-secondary: #59665e;
+  --color-line: #dcddd4;
+  --color-accent: #a55237;
+  --color-accent-soft: #f5e4d9;
+  --color-danger: #a83232;
+  --color-focus: #366a57;
+  --font-sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/*
+ * 主题：由 TravelProvider 在 <html data-theme="light|dark"> 上应用。
+ * - system 时由 Provider 依据 matchMedia 解析成 light/dark 后写入 data-theme。
+ * - 这里同时覆盖 CSS 变量，Tailwind 工具类读取同一变量，故普通更新无需重建样式表。
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #1b201d;
+  --color-surface: #232a25;
+  --color-surface-muted: #2b332d;
+  --color-ink: #e8ebe5;
+  --color-ink-secondary: #a8b1a8;
+  --color-line: #3a433b;
+  --color-accent: #d98a63;
+  --color-accent-soft: #3a2c24;
+  --color-danger: #e08585;
+  --color-focus: #7fb59c;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* 灯箱打开时锁定 body 滚动；预留滚动条槽位避免布局跳动。 */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+}
+
+/* 手机底部导航预留空间，避免遮挡页面底部内容与地图版权。 */
+.mt-bottom-nav-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.25rem);
+}
+
+@media (min-width: 768px) {
+  .mt-bottom-nav-safe {
+    padding-bottom: 0;
+  }
+}
+
+/*
+ * 日记正文编辑器（Tiptap）内容区样式。
+ * 类名由 RichTextEditor 的 editorProps.attributes.class 指定。
+ */
+.mt-editor-content {
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.mt-editor-content p {
+  margin: 0 0 0.5rem;
+}
+
+.mt-editor-content h1 {
+  margin: 0.5rem 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.mt-editor-content h2 {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.mt-editor-content h3 {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.mt-editor-content ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.mt-editor-content ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.mt-editor-content li p {
+  margin: 0;
+}
+
+/* 只读富文本正文（RichBodyView）。 */
+.mt-rich-body {
+  overflow-wrap: anywhere;
+}
+
+.mt-rich-body p {
+  margin: 0 0 0.5rem;
+}
+
+.mt-rich-body h1 {
+  margin: 0.5rem 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.mt-rich-body h2 {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.mt-rich-body h3 {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.mt-rich-body ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.mt-rich-body ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.mt-rich-body li p {
+  margin: 0;
+}
