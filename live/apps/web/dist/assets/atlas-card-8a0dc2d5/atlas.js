@@ -30,6 +30,7 @@ export function mount(root,{api,invalidateTravel},navigate,memory){
  <div class="at-stage"></div>
  <div class="at-legend"><i></i>未到访<i></i>已到访<i></i>深入探索<i></i>已点亮全部</div>
  <div class="at-player"><button class="at-play">▶ 回放</button><div><div class="at-date"></div><input type="range" min="0" step="1" aria-label="旅行进度"></div>
+ <button type="button" class="at-speed" aria-live="polite">1×</button>
  <button class="at-reset">看全程</button></div>
  </section>
  <aside><div class="at-side"></div><div class="at-list"></div><div class="at-rank"></div></aside></div>
@@ -207,7 +208,7 @@ export function mount(root,{api,invalidateTravel},navigate,memory){
   const nums=[['省级地区',view.provinceCount,' / 34'],['大陆城市',view.total,' / '+mainland],['大陆探索度',pct(view.total,mainland),''],['到访行程',view.tripCount,' 次']]
   $('.at-numbers').innerHTML=nums.map(([name,n,unit])=>`<div><span>${name}</span><b>${n}</b><em>${unit}</em></div>`).join('')
   slider.max=view.events.length;slider.value=step??view.events.length
-  slider.disabled=play.disabled=!view.events.length
+  speed.disabled=slider.disabled=play.disabled=!view.events.length
   $('.at-date').textContent=!view.events.length?'暂无回放':step===null?sub+' '+view.events.length+' 条足迹':step===0?'旅程起点':view.last.date+'  /  '+label(view.last.code)+'　'+step+' / '+view.events.length
   $('.at-reset').disabled=step===null
   paint()
@@ -359,18 +360,35 @@ export function mount(root,{api,invalidateTravel},navigate,memory){
  on(select,'change',()=>{stop();year=select.value;step=null;filter='all';render()})
  on(slider,'input',()=>{stop();step=Number(slider.value);render()})
  on($('.at-reset'),'click',()=>{stop();step=null;render()})
+ const speed=$('.at-speed')
+ let rate=1
+ function showRate(){
+  speed.textContent=rate+'×'
+  speed.title='回放速度 '+rate+' 倍，点击切换至 '+(rate%3+1)+' 倍'
+  speed.setAttribute('aria-label',speed.title)
+ }
+ function tick(){
+  if(!alive)return
+  const prev=step?view.lit:new Set()
+  step++;render()
+  if(!prev.has(view.last.code))pulse(view.last.code)
+  if(step>=view.events.length)stop()
+ }
+ function schedule(){
+  clearInterval(timer)
+  timer=setInterval(tick,Math.round(1150/rate))
+ }
+ showRate()
+ on(speed,'click',()=>{
+  rate=rate%3+1
+  showRate()
+  if(timer)schedule()
+ })
  on(play,'click',()=>{
   if(timer){stop();return}
   if(step===null||step>=view.events.length)step=0
   play.textContent='Ⅱ 暂停'
-  function tick(){
-   if(!alive)return
-   const prev=step?view.lit:new Set()
-   step++;render()
-   if(!prev.has(view.last.code))pulse(view.last.code)
-   if(step>=view.events.length)stop()
-  }
-  timer=setInterval(tick,1150);tick()
+  schedule();tick()
  })
  on(document,'visibilitychange',()=>{if(document.hidden)stop()})
  on($('.at-back'),'click',()=>choose(''))

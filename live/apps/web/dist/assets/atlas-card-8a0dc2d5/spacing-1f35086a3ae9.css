@@ -288,3 +288,13 @@ html:has(main.max-w-none .atlas>.at-top)::-webkit-scrollbar{display:none}
 .at-outline{fill:none;stroke:var(--map-ink);stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
 .at-names text{font-weight:600;fill:#283427;paint-order:stroke fill;stroke:var(--color-sand);stroke-width:1.9px;stroke-linejoin:round}
 :root[data-theme=dark] .at-names text{fill:var(--color-sand);stroke:#283427}
+
+.at-player>div{min-width:0}
+.at-player .at-speed{min-width:42px;font-variant-numeric:tabular-nums}
+.at-player button{white-space:nowrap}
+@media(max-width:480px){
+ .at-player{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px}
+ .at-player>div{grid-column:1/-1;grid-row:1}
+ .at-player input{margin-inline:0}
+ .at-player .at-speed{min-width:56px}
+}

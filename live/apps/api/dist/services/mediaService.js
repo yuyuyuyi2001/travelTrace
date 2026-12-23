@@ -203,6 +203,7 @@ function toPhotoDto(row) {
         takenLocal: row.takenLocal,
         takenOffsetMinutes: row.takenOffsetMinutes,
         orientation: row.orientation,
+        baidu: row.originalProfileId === 'bdpan',
         hasGps: row.gpsLat !== null && row.gpsLon !== null,
         gpsDisplayEnabled: row.gpsDisplayEnabled === 1,
         revision: row.revision,
@@ -1118,6 +1119,16 @@ export function createMediaService(options) {
             return null;
         }
         try {
+            if (row.originalProfileId === 'bdpan') {
+                const links = JSON.parse(row.originalObjectKey);
+                const url = links.file;
+                if (!url) return null;
+                const parsed = new URL(url);
+                if (parsed.origin !== 'https://pan.baidu.com' || parsed.pathname !== '/union/spirit/launch' ||
+                    parsed.searchParams.get('target') !== 'file' || !parsed.searchParams.get('fsid') ||
+                    !parsed.searchParams.get('path')?.startsWith('/apps/bdpan/山海足迹/')) return null;
+                return { kind: 'redirect', url, contentType: row.contentType, filename };
+            }
             const url = originalStorage.signDownload(originalReferenceFromPhoto(row), filename);
             return { kind: 'redirect', url, contentType: row.contentType, filename };
         }
